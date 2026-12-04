@@ -5,7 +5,7 @@ let
 in
 {
   system.primaryUser = username;
-  # TODO https://github.com/LnL7/nix-darwin/issues/682
+  # TODO https://github.com/nix-darwin/nix-darwin/issues/682
   users.users.${username}.home = "/Users/${username}";
 
   home-manager = {
@@ -14,8 +14,8 @@ in
     users.${username} = { pkgs, lib, ... }: {
       home.stateVersion = "25.11";
       programs.home-manager.enable = true;
-      home.file.".config/karabiner/karabiner.json".text = builtins.readFile ../files/karabiner.json;
-      home.file.".config/kitty/kitty.d/macos.conf".text = builtins.readFile ../files/kitty.conf;
+      home.file.".config/karabiner/karabiner.json".source = ../files/karabiner.json;
+      home.file.".config/kitty/kitty.d/macos.conf".source = ../files/kitty.conf;
     };
   };
 }

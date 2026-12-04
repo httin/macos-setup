@@ -1,1 +1,4 @@
 result
+.cursor/
+.claude/
+.idea/

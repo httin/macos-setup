@@ -11,9 +11,9 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      # Keep darwin-rebuild ref in sync with Makefile / flake.nix (nix-darwin-25.11)
+      # Keep darwin-rebuild ref in sync with Makefile / flake.nix (nix-darwin-26.05)
       - run: make /nix
-      - run: make /opt/homebrew/bin/brew
+      - run: make brew
       - name: before-nix-darwin-overwrite
         run: |
           sudo mv /etc/bashrc /etc/bashrc.before-nix-darwin
@@ -23,6 +23,6 @@ jobs:
           sudo /nix/var/nix/profiles/default/bin/nix \
             --experimental-features 'nix-command flakes' \
             run \
-            'git+https://github.com/nix-darwin/nix-darwin.git?ref=nix-darwin-25.11#darwin-rebuild' \
+            'git+https://github.com/nix-darwin/nix-darwin.git?ref=nix-darwin-26.05#darwin-rebuild' \
             -- \
             switch --flake .#test

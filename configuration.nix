@@ -1,6 +1,18 @@
 { config, pkgs, lib, ... }:
 
 {
+  nixpkgs.overlays = [
+    # acr-cli 0.19 in nixpkgs 26.05 fails a date-based test, so it has no
+    # cached build and does not build. Skip the test the same way nixpkgs
+    # master does (NixOS/nixpkgs#590289). Remove this overlay when 26.05 gets
+    # that fix.
+    (final: prev: {
+      acr-cli = prev.acr-cli.overrideAttrs {
+        checkFlags = [ "-skip=^TestParseDuration|^TestPurgeDanglingManifestsWithAgoAndKeep" ];
+      };
+    })
+  ];
+
   nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [
     "obsidian"
   ];
@@ -60,19 +72,16 @@
     gopls
     lua-language-server
     nil
-    nodePackages.typescript-language-server
+    typescript-language-server
     pyright
     rust-analyzer
     terraform-ls
 
-    (pass.withExtensions (ext: with ext; [
-      pass-import
-      pass-otp
-    ]))
+    (pass.withExtensions (ext: [ ext.pass-otp ]))
   ];
 
   environment.systemPath = [
-    config.homebrew.brewPrefix # TODO https://github.com/LnL7/nix-darwin/issues/596
+    "${config.homebrew.prefix}/bin"
   ];
 
   fonts = {
@@ -136,13 +145,12 @@
 
   services = {
     # TODO some machine have the driver blocked, needs to install from the web
-    # And Karabiner on nix-darwin is currently broken https://github.com/LnL7/nix-darwin/issues/1041
+    # And Karabiner on nix-darwin is currently broken https://github.com/nix-darwin/nix-darwin/issues/1041
     # karabiner-elements.enable = true;
     tailscale.enable = true;
   };
 
   nix = {
-    # configureBuildUsers = true;
     settings = {
       experimental-features = [
         "nix-command"
